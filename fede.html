@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verifica di Sicurezza - Regalo di Compleanno</title>
+    <style>
+      :root {
+        --primary: #1a73e8;
+        --bg: #f0f2f5;
+        --card: #ffffff;
+        --text: #202124;
+        --accent: #e65100;
+      }
+
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      body {
+        margin: 0;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 16px;
+        overflow-x: hidden;
+      }
+
+      .container {
+        background: var(--card);
+        width: 100%;
+        max-width: 440px;
+        border-radius: 12px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        overflow: hidden;
+        position: relative;
+        z-index: 2;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      /* --- CAPTCHA STYLES --- */
+      .captcha-header {
+        background: var(--primary);
+        color: white;
+        padding: 20px;
+      }
+
+      .captcha-header small {
+        display: block;
+        font-size: 13px;
+        opacity: 0.9;
+      }
+
+      .captcha-header h2 {
+        margin: 4px 0;
+        font-size: 22px;
+      }
+
+      .captcha-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        padding: 10px;
+        background: #fff;
+      }
+
+      .grid-item {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        cursor: pointer;
+        overflow: hidden;
+        border-radius: 4px;
+        background: #e0e0e0;
+        transition: transform 0.15s ease;
+      }
+
+      .grid-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.2s ease;
+      }
+
+      .grid-item.selected img {
+        transform: scale(0.86);
+        border-radius: 6px;
+      }
+
+      .grid-item.selected::after {
+        content: "✓";
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        width: 24px;
+        height: 24px;
+        background: var(--primary);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 14px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      }
+
+      .captcha-footer {
+        padding: 12px 16px;
+        border-top: 1px solid #e0e0e0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .error-msg {
+        color: #d93025;
+        font-size: 13px;
+        font-weight: 500;
+        flex: 1;
+      }
+
+      .btn {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .btn:hover {
+        background: #1557b0;
+      }
+
+      /* --- RUNAWAY BUTTON STAGE --- */
+      .stage-box {
+        padding: 28px 22px;
+        text-align: center;
+      }
+
+      .ticket-card {
+        border: 2px dashed #ff9800;
+        background: #fff8e1;
+        border-radius: 10px;
+        padding: 18px;
+        margin: 18px 0;
+      }
+
+      .ticket-route {
+        font-size: 20px;
+        font-weight: 800;
+        color: #e65100;
+        letter-spacing: 1px;
+      }
+
+      .taunt-text {
+        min-height: 40px;
+        font-size: 14px;
+        color: #5f6368;
+        font-style: italic;
+        margin-bottom: 20px;
+      }
+
+      #runaway-area {
+        position: relative;
+        height: 160px;
+        width: 100%;
+      }
+
+      #runaway-btn {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        background: #e65100;
+        color: white;
+        border: none;
+        padding: 14px 22px;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 15px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(230, 81, 0, 0.3);
+        transition:
+          top 0.18s ease-out,
+          left 0.18s ease-out;
+        white-space: nowrap;
+        z-index: 10;
+      }
+
+      /* --- SCRATCH CARD / PASSPORT --- */
+      .passport-wrapper {
+        padding: 20px;
+        text-align: center;
+      }
+
+      .scratch-container {
+        position: relative;
+        width: 100%;
+        min-height: 460px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 3px solid #1b2a4a;
+        background: #fdfbf7;
+        box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.08);
+      }
+
+      .passport-content {
+        padding: 18px;
+        text-align: left;
+        color: #1b2a4a;
+      }
+
+      .passport-header {
+        text-align: center;
+        border-bottom: 2px solid #1b2a4a;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+      }
+
+      .passport-header h3 {
+        margin: 0;
+        font-size: 16px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+
+      .passport-stamps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+
+      .stamp {
+        border: 2px solid #c62828;
+        color: #c62828;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 3px 6px;
+        border-radius: 4px;
+        transform: rotate(-3deg);
+        text-transform: uppercase;
+      }
+
+      .stamp.blue {
+        border-color: #1565c0;
+        color: #1565c0;
+        transform: rotate(2deg);
+      }
+
+      .dedications {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+
+      .friend-note {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #fff;
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid #e0dcd3;
+      }
+
+      .friend-note img {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      .friend-note p {
+        margin: 0;
+        font-size: 12.5px;
+        line-height: 1.35;
+      }
+
+      #scratch-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+        touch-action: none;
+        z-index: 5;
+      }
+
+      #confetti-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 99;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="container">
+      <!-- STEP 1 & 2: CAPTCHA -->
+      <div id="step-captcha">
+        <div class="captcha-header">
+          <small id="captcha-subtitle">Verifica di sicurezza (1/2)</small>
+          <h2 id="captcha-title">Seleziona tutti gli indiani che vedi</h2>
+          <small
+            >Clicca su tutte le immagini corrispondenti, poi premi
+            Verifica.</small
+          >
+        </div>
+        <div class="captcha-grid" id="captcha-grid"></div>
+        <div class="captcha-footer">
+          <div class="error-msg" id="captcha-error"></div>
+          <button class="btn" id="captcha-verify-btn">Verifica</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: PULSANTE CHE SCAPPA -->
+      <div id="step-runaway" class="stage-box hidden">
+        <h2>Identità confermata! 🎉</h2>
+        <p>
+          Abbiamo preparato il tuo regalo di compleanno (visto quanto ti era
+          piaciuto quello della Polonia a Natale):
+        </p>
+        <div class="ticket-card">
+          <div class="ticket-route">DELHI ✈️ CASA</div>
+          <p style="margin: 8px 0 0; font-size: 13px">
+            Volo solo andata • Bagaglio a mano incluso • Nessuna possibilità di
+            rifiuto
+          </p>
+        </div>
+        <div class="taunt-text" id="taunt-text">
+          Clicca qui sotto per riscattare il biglietto!
+        </div>
+        <div id="runaway-area">
+          <button id="runaway-btn">Riscatta Biglietto 🎫</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: GRATTA E VINCI PASSAPORTO -->
+      <div id="step-scratch" class="passport-wrapper hidden">
+        <h2 style="margin-top: 0">Scherzavamo... forse.</h2>
+        <p style="font-size: 14px; color: #555; margin-bottom: 12px">
+          Gratta la patina qui sotto per sbloccare il tuo vero regalo!
+        </p>
+
+        <div class="scratch-container" id="scratch-container">
+          <div class="passport-content">
+            <div class="passport-header">
+              <h3>Passaporto Diplomatico d'Emergenza</h3>
+              <small>Repubblica degli Amici • Valido per il rientro</small>
+            </div>
+            <div class="passport-stamps">
+              <span class="stamp">SOPRAVVISSUTO ALLA POLONIA</span>
+              <span class="stamp blue">SPEZIE LEVEL: CRITICO</span>
+              <span class="stamp">COMPLEANNO APPROVATO</span>
+            </div>
+            <div class="dedications" id="dedications-list"></div>
+          </div>
+          <canvas id="scratch-canvas"></canvas>
+        </div>
+        <button
+          class="btn hidden"
+          id="reveal-all-btn"
+          style="margin-top: 12px; width: 100%"
+        >
+          Scopri tutto subito
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // =========================================================================
+      // 1. CONFIGURAZIONE CONTENUTI (PERSONALIZZA QUI FOTO E TESTI!)
+      // Suggerimento: puoi usare URL delle foto oppure stringhe Base64 ("data:image/jpeg;base64,...")
+      // =========================================================================
+
+      // STEP 1: Griglia 3x3 "Seleziona tutti gli indiani"
+      const CAPTCHA_STEP_1 = [
+        {
+          img: "https://c8.alamy.com/compit/k4p352/ritratto-di-un-dalit-intoccabili-uomo-da-kochi-india-k4p352.jpg",
+          isCorrect: true,
+        },
+        {
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTegir0ThwqLgo3stxVrl11evEkfyumOwFDkAEwKvBrYg&s=10",
+          isCorrect: false,
+        },
+        {
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlyxTWsc2gMPAcPA5PBWPI_McngCQw9TW69tQsV3umbw&s=10",
+          isCorrect: true,
+        },
+        {
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTw6wq0PFS4PDUDU9iJsO1f_SV3_gyZlZjjIoWmqSnamQ&s=10",
+          isCorrect: false,
+        },
+        {
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQkH4P9ngD0LlH6VURphFTOV49ntBmV3pLvlksspEbCxQ&s=10",
+          isCorrect: true,
+        },
+        {
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOMNhnGHXHsoL-AwDdiXep3A2mrDkCgVDt5dNrnDHxrA&s=10",
+          isCorrect: false,
+        },
+        {
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRo1VUFjedjBh__qDahmJEXH69y2MmUFIpdwDIj2XQV1g&s=10",
+          isCorrect: false,
+        },
+        {
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmXjpueKY5V_h4qh1E7fxiiWAemBich48WaDd7i7TpEw&s=10",
+          isCorrect: true,
+        },
+        {
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSRq12NUy1sBkSayvxTrmq4qKD51OYE3AmZAhOxBXiV-A&s=10",
+          isCorrect: false,
+        },
+      ];
+
+      // STEP 2: Griglia 3x3 "Seleziona tutti i tuoi amici" (metti isBirthdayBoy: true sulla sua foto!)
+      const CAPTCHA_STEP_2 = [
+        {
+          img: "https://media.licdn.com/dms/image/v2/D4D03AQEsGwQ38MO7xA/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1702830640827?e=1797465600&v=beta&t=EEWIFRqOaFhO7a9-W2hizYv87-JbBr5NCrYQ6C5g31g",
+          isCorrect: true,
+        },
+        {
+          img: "/Users/alicedirico/Downloads/78203f35-7a35-4c33-884f-a08d7c5c12d3.JPG",
+          isCorrect: false,
+          isBirthdayBoy: true,
+        },
+        {
+          img: "https://media.licdn.com/dms/image/v2/C5603AQFclIW5Mq_2Ow/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1581441548893?e=1797465600&v=beta&t=e8LXdZaAtSjEqPxX8rBjzWD1DUieSMVB9phniAficwo",
+          isCorrect: true,
+        },
+        {
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjCadV54VGEuFBiehmNaU0UcQUj0DtKY94eLIONO3ktQ&s=10",
+          isCorrect: false,
+        },
+        {
+          img: "https://media.licdn.com/dms/image/v2/D4E03AQEEF1xRkNp6gw/profile-displayphoto-crop_800_800/B4EZ7ZrojJHsAI-/0/1781768558073?e=1797465600&v=beta&t=AE9ASIn_YVMgUi2fjZLrD_Rbj4T_JThiQEMFyGXey14",
+          isCorrect: true,
+        },
+        {
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ6XBBKYcJpstqgV11QCC4r3QNsuXh66rPI13rDZDH6Vw&s=10",
+          isCorrect: false,
+        },
+        {
+          img: "https://media.licdn.com/dms/image/v2/C4D03AQFnTKSIwf62tg/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1617790334754?e=1797465600&v=beta&t=4JdgXWB_FYBMx4HwqMAsVA2l70pZ1_fCQ7Sd33pP54A",
+          isCorrect: true,
+        },
+        {
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXZ-bObtlw1TcARLeKNmp-dW94Plwh7SY9GnRtK4b4UA&s=10",
+          isCorrect: false,
+        },
+        {
+          img: "https://media.licdn.com/dms/image/v2/D4D03AQGNwYiuxnBzKQ/profile-displayphoto-crop_800_800/B4DZqXWNJtG8AI-/0/1763475778856?e=1797465600&v=beta&t=HRfrMj4jERzgdkQZsj-1RM3fkEShpwtf127_KKClu_I",
+          isCorrect: true,
+        },
+      ];
+
+      // Frasi mentre il pulsante scappa (al 10° tentativo si lascia prendere)
+      const TAUNTS = [
+        "Troppo lento! Il curry ti ha rallentato i riflessi?",
+        "Dai, non fare come in Polonia a Natale, questo biglietto lo vuoi!",
+        "Quasi! Riprova, magari con la mano destra.",
+        "Non scappare adesso, abbiamo già pagato la penale!",
+        "Ma sei un robot o sei solo scarso?",
+        "Ancora niente? Mi sa che resti in India a vita.",
+        "Ok, sto rallentando un pochino per pietà...",
+        "Dai che ci sei quasi...",
+        "Ultimo sforzo, promesso!",
+      ];
+
+      // Dediche degli amici nel Passaporto Finale
+      const FRIENDS_DEDICATIONS = [
+        {
+          name: "Marco",
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR0nfyR1-Omhg0zF92djGpaAxblphLUQ0yzhOZbaLjCfw&s=10",
+          text: "Tanti auguri fratè! Non mangiare cose strane per strada e torna presto che dobbiamo bere.",
+        },
+        {
+          name: "Giulia",
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSNw1nIZF0JrJmf-B7OoP_RrwJICKEm3SZUZZpiuK5xQ&s=10",
+          text: "Buon compleanno! Giuro che stavolta non ti abbiamo comprato nessun volo a tradimento.",
+        },
+        {
+          name: "Luca",
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFB8PyhIuj9RQQ9VCu8KYZXA62SjDKt-_F4YJevJRoBw&s",
+          text: "Auguri vecio! Goditi l'India ma ricordati chi ti vuole bene (e chi ti prende in giro).",
+        },
+      ];
+
+      // =========================================================================
+      // 2. LOGICA DEL GIOCO (NON SERVE TOCCARE NULLA QUI SOTTO)
+      // =========================================================================
+
+      let currentCaptchaStep = 1;
+      const gridEl = document.getElementById("captcha-grid");
+      const errorEl = document.getElementById("captcha-error");
+      const subtitleEl = document.getElementById("captcha-subtitle");
+      const titleEl = document.getElementById("captcha-title");
+
+      function renderCaptcha(items) {
+        gridEl.innerHTML = "";
+        errorEl.textContent = "";
+        items.forEach((item, index) => {
+          const div = document.createElement("div");
+          div.className = "grid-item";
+          div.dataset.index = index;
+          div.innerHTML = `<img src="${item.img}" alt="captcha item" />`;
+          div.addEventListener("click", () => {
+            div.classList.toggle("selected");
+            errorEl.textContent = "";
+          });
+          gridEl.appendChild(div);
+        });
+      }
+
+      document
+        .getElementById("captcha-verify-btn")
+        .addEventListener("click", () => {
+          const items =
+            currentCaptchaStep === 1 ? CAPTCHA_STEP_1 : CAPTCHA_STEP_2;
+          const selectedEls = document.querySelectorAll(".grid-item.selected");
+          const selectedIndices = Array.from(selectedEls).map((el) =>
+            Number(el.dataset.index),
+          );
+
+          // Controllo speciale se clicca se stesso nello step 2
+          if (currentCaptchaStep === 2) {
+            const clickedSelf = selectedIndices.some(
+              (i) => items[i].isBirthdayBoy,
+            );
+            if (clickedSelf) {
+              errorEl.textContent =
+                "Quello sei TU, sveglia! Seleziona solo i tuoi amici.";
+              return;
+            }
+          }
+
+          const isAllCorrect = items.every((item, idx) => {
+            const isSelected = selectedIndices.includes(idx);
+            return item.isCorrect === isSelected;
+          });
+
+          if (!isAllCorrect) {
+            errorEl.textContent =
+              currentCaptchaStep === 1
+                ? "Non ti sei ancora ambientato abbastanza in India. Riprova!"
+                : "Qualcosa non torna... sicuro di riconoscerci ancora?";
+            return;
+          }
+
+          if (currentCaptchaStep === 1) {
+            currentCaptchaStep = 2;
+            subtitleEl.textContent = "Verifica di sicurezza (2/2)";
+            titleEl.textContent = "Seleziona tutti i tuoi amici";
+            renderCaptcha(CAPTCHA_STEP_2);
+          } else {
+            document.getElementById("step-captcha").classList.add("hidden");
+            document.getElementById("step-runaway").classList.remove("hidden");
+          }
+        });
+
+      // --- LOGICA PULSANTE CHE SCAPPA ---
+      const runawayBtn = document.getElementById("runaway-btn");
+      const runawayArea = document.getElementById("runaway-area");
+      const tauntText = document.getElementById("taunt-text");
+      let escapeCount = 0;
+      const maxEscapes = TAUNTS.length;
+
+      function moveButton(e) {
+        if (escapeCount >= maxEscapes) return; // Si lascia cliccare!
+        if (e) e.preventDefault();
+
+        tauntText.textContent = TAUNTS[escapeCount];
+        escapeCount++;
+
+        const areaRect = runawayArea.getBoundingClientRect();
+        const btnRect = runawayBtn.getBoundingClientRect();
+
+        const maxX = areaRect.width - btnRect.width;
+        const maxY = areaRect.height - btnRect.height;
+
+        const randomX = Math.max(0, Math.floor(Math.random() * maxX));
+        const randomY = Math.max(0, Math.floor(Math.random() * maxY));
+
+        runawayBtn.style.transform = "none";
+        runawayBtn.style.left = `${randomX}px`;
+        runawayBtn.style.top = `${randomY}px`;
+
+        if (escapeCount === maxEscapes) {
+          runawayBtn.style.background = "#2e7d32";
+          runawayBtn.textContent = "Ok prendimi! 🎁";
+        }
+      }
+
+      runawayBtn.addEventListener("mouseenter", moveButton);
+      runawayBtn.addEventListener("touchstart", moveButton, { passive: false });
+
+      runawayBtn.addEventListener("click", () => {
+        if (escapeCount < maxEscapes) {
+          moveButton();
+          return;
+        }
+        document.getElementById("step-runaway").classList.add("hidden");
+        document.getElementById("step-scratch").classList.remove("hidden");
+        initScratchCard();
+      });
+
+      // --- LOGICA GRATTA E VINCI ---
+      function initScratchCard() {
+        const list = document.getElementById("dedications-list");
+        list.innerHTML = FRIENDS_DEDICATIONS.map(
+          (f) => `
+      <div class="friend-note">
+        <img src="${f.img}" alt="${f.name}" />
+        <div>
+          <strong style="font-size: 13px;">${f.name}</strong>
+          <p>${f.text}</p>
+        </div>
+      </div>
+    `,
+        ).join("");
+
+        const container = document.getElementById("scratch-container");
+        const canvas = document.getElementById("scratch-canvas");
+        const ctx = canvas.getContext("2d");
+
+        // Aspetta un frame per calcolare l'altezza reale del contenuto
+        requestAnimationFrame(() => {
+          canvas.width = container.offsetWidth;
+          canvas.height = container.offsetHeight;
+
+          // Patina argentata
+          const grad = ctx.createLinearGradient(
+            0,
+            0,
+            canvas.width,
+            canvas.height,
+          );
+          grad.addColorStop(0, "#bdbdbd");
+          grad.addColorStop(0.5, "#e0e0e0");
+          grad.addColorStop(1, "#9e9e9e");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.fillStyle = "#424242";
+          ctx.font = "bold 18px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(
+            "GRATTA QUI COL DITO O COL MOUSE",
+            canvas.width / 2,
+            canvas.height / 2,
+          );
+
+          let isDrawing = false;
+          let scratchMoves = 0;
+
+          function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+          }
+
+          function scratch(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const pos = getPos(e);
+            ctx.globalCompositeOperation = "destination-out";
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, 26, 0, Math.PI * 2);
+            ctx.fill();
+
+            scratchMoves++;
+            if (scratchMoves === 25) {
+              document
+                .getElementById("reveal-all-btn")
+                .classList.remove("hidden");
+            }
+            if (scratchMoves === 60) {
+              launchConfetti();
+            }
+          }
+
+          canvas.addEventListener("mousedown", (e) => {
+            isDrawing = true;
+            scratch(e);
+          });
+          canvas.addEventListener("mousemove", scratch);
+          window.addEventListener("mouseup", () => {
+            isDrawing = false;
+          });
+
+          canvas.addEventListener(
+            "touchstart",
+            (e) => {
+              isDrawing = true;
+              scratch(e);
+            },
+            { passive: false },
+          );
+          canvas.addEventListener("touchmove", scratch, { passive: false });
+          window.addEventListener("touchend", () => {
+            isDrawing = false;
+          });
+
+          document
+            .getElementById("reveal-all-btn")
+            .addEventListener("click", () => {
+              canvas.style.transition = "opacity 0.5s";
+              canvas.style.opacity = "0";
+              setTimeout(() => canvas.remove(), 500);
+              launchConfetti();
+            });
+        });
+      }
+
+      // --- CORIANDOLI FINALI ---
+      function launchConfetti() {
+        const c = document.getElementById("confetti-canvas");
+        const ctx = c.getContext("2d");
+        c.width = window.innerWidth;
+        c.height = window.innerHeight;
+
+        const pieces = Array.from({ length: 120 }, () => ({
+          x: Math.random() * c.width,
+          y: Math.random() * c.height - c.height,
+          r: Math.random() * 6 + 4,
+          d: Math.random() * 4 + 2,
+          color: ["#ff9800", "#1a73e8", "#2e7d32", "#d93025", "#fdd835"][
+            Math.floor(Math.random() * 5)
+          ],
+        }));
+
+        let frames = 0;
+        function draw() {
+          ctx.clearRect(0, 0, c.width, c.height);
+          pieces.forEach((p) => {
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.r, p.r * 1.6);
+            p.y += p.d;
+            p.x += Math.sin(p.y * 0.05);
+          });
+          frames++;
+          if (frames < 220) requestAnimationFrame(draw);
+          else ctx.clearRect(0, 0, c.width, c.height);
+        }
+        draw();
+      }
+
+      // Avvio iniziale
+      renderCaptcha(CAPTCHA_STEP_1);
+    </script>
+  </body>
+</html>
