@@ -256,6 +256,15 @@
         z-index: 3;
       }
 
+      .polaroid-grid.single {
+        grid-template-columns: 1fr;
+      }
+
+      .polaroid-grid.single .polaroid-card img {
+        aspect-ratio: auto;
+        object-fit: contain;
+      }
+
       .polaroid-card img {
         width: 100%;
         aspect-ratio: 1 / 1;
@@ -434,6 +443,29 @@
         overflow-y: auto;
       }
 
+      .birthday-wish {
+        background: #fff;
+        border: 1px solid #e0dcd3;
+        border-radius: 8px;
+        padding: 14px;
+        text-align: center;
+      }
+
+      .birthday-wish h3 {
+        margin: 0 0 8px;
+      }
+
+      .birthday-wish p {
+        margin: 0 0 10px;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .birthday-wish .wish-names {
+        margin: 0;
+        font-weight: bold;
+      }
+
       .friend-note {
         display: flex;
         align-items: center;
@@ -509,9 +541,11 @@
           tuo bonus ufficiale:
         </p>
         <div class="bonus-card">
-          <div class="bonus-title">🌶️ BONUS IMMUNITÀ AL CURRY & TUK-TUK</div>
+          <div class="bonus-title">
+            🌶️ BONUS IMMUNITÀ A CURRY, CAGOTTO & TUK-TUK
+          </div>
           <p style="margin: 8px 0 0; font-size: 13px">
-            Valido in tutta l'India • Include scorte extra di Lassi e pazienza
+            Valido in tutta l'India • Include scorte extra di Roti e pazienza
             infinita nel traffico
           </p>
         </div>
@@ -531,8 +565,21 @@
           Kolkata. Tocca una foto per ingrandirla e salvarla!
         </p>
         <div class="polaroid-grid" id="polaroid-grid"></div>
+        <button class="btn" id="to-friends-btn" style="width: 100%">
+          Continua ➡️
+        </button>
+      </div>
+
+      <!-- STEP 4b: GALLERIA AMICI (8 FOTO) -->
+      <div id="step-friends" class="polaroid-stage hidden">
+        <h2>I tuoi amici ti pensano! 💌</h2>
+        <p>
+          Anche da lontano siamo tutti con te. Tocca la foto per ingrandirla e
+          salvarla!
+        </p>
+        <div class="polaroid-grid single" id="friends-grid"></div>
         <button class="btn" id="to-scratch-btn" style="width: 100%">
-          Ho visto tutto, vai all'ultimo regalo ➡️
+          Vai all'ultimo regalo ➡️
         </button>
       </div>
 
@@ -541,7 +588,7 @@
         <h2 style="margin-top: 0">Ci siamo quasi!</h2>
         <p style="font-size: 14px; color: #555; margin-bottom: 12px">
           Dopo i ricordi, gratta la patina qui sotto per sbloccare il tuo
-          passaporto ufficiale e le nostre dediche!
+          passaporto ufficiale e il nostro augurio!
         </p>
 
         <div class="scratch-container" id="scratch-container">
@@ -556,7 +603,20 @@
               <span class="stamp green">NAMASTÉ COMPLEANNO</span>
               <span class="stamp">TUK-TUK VETERANO</span>
             </div>
-            <div class="dedications" id="dedications-list"></div>
+            <div class="birthday-wish">
+              <h3>🎂 Buon Compleanno Fede! 🎂</h3>
+              <p>
+                Ci manchi tanto, ti vogliamo un mondo di bene e siamo
+                contentissimi della tua assenza (scherziamo... più o meno!).
+                Goditi l'India e festeggia alla grande: ti aspettiamo a braccia
+                aperte!
+              </p>
+              <p class="wish-names">
+                Con affetto,<br />
+                Alice, Annalisa, Benedetta, Costanza, Elena, Maria Giulia,
+                Giorgia, Luigi
+              </p>
+            </div>
           </div>
           <canvas id="scratch-canvas"></canvas>
         </div>
@@ -598,7 +658,7 @@
           isCorrect: true,
         },
         {
-          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTegir0ThwqLgo3stxVrl11evEkfyumOwFDkAEwKvBrYg&s=10",
+          img: "imgs/friends/anna.png",
           isCorrect: false,
         },
         {
@@ -606,7 +666,7 @@
           isCorrect: true,
         },
         {
-          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTw6wq0PFS4PDUDU9iJsO1f_SV3_gyZlZjjIoWmqSnamQ&s=10",
+          img: "imgs/friends/giomezza.png",
           isCorrect: false,
         },
         {
@@ -614,11 +674,11 @@
           isCorrect: true,
         },
         {
-          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOMNhnGHXHsoL-AwDdiXep3A2mrDkCgVDt5dNrnDHxrA&s=10",
+          img: "imgs/friends/benny.png",
           isCorrect: false,
         },
         {
-          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRo1VUFjedjBh__qDahmJEXH69y2MmUFIpdwDIj2XQV1g&s=10",
+          img: "imgs/friends/costanza.png",
           isCorrect: false,
         },
         {
@@ -626,7 +686,7 @@
           isCorrect: true,
         },
         {
-          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSRq12NUy1sBkSayvxTrmq4qKD51OYE3AmZAhOxBXiV-A&s=10",
+          img: "imgs/friends/gigi.png",
           isCorrect: false,
         },
       ];
@@ -647,8 +707,9 @@
           isCorrect: true,
         },
         {
-          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjCadV54VGEuFBiehmNaU0UcQUj0DtKY94eLIONO3ktQ&s=10",
+          img: "imgs/friends/fede.jpg",
           isCorrect: false,
+          isBirthdayBoy: true,
         },
         {
           img: "https://media.licdn.com/dms/image/v2/D4E03AQEEF1xRkNp6gw/profile-displayphoto-crop_800_800/B4EZ7ZrojJHsAI-/0/1781768558073?e=1797465600&v=beta&t=AE9ASIn_YVMgUi2fjZLrD_Rbj4T_JThiQEMFyGXey14",
@@ -663,7 +724,7 @@
           isCorrect: true,
         },
         {
-          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXZ-bObtlw1TcARLeKNmp-dW94Plwh7SY9GnRtK4b4UA&s=10",
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-qoQpiu8IZqsiBV6pmvDHS6BvqwSEgiw6C1sJbu4l-w&s=10",
           isCorrect: false,
         },
         {
@@ -677,7 +738,7 @@
         "Troppo lento! Il piccante ti ha già fatto sudare i riflessi?",
         "Niente da fare, il bonus non si riscatta così facilmente in India!",
         "Occhio ai clacson: guarda dove metti il dito!",
-        "Quasi! Magari con un Lassi in mano ti viene meglio.",
+        "Quasi! Magari con un Roti in mano ti viene meglio.",
         "Stai cercando l'illuminazione? Qui trovi solo un bottone che scappa.",
         "Ancora niente? Il tuk-tuk va più veloce di te!",
         "Ok, ti do una mano: sto per rallentare...",
@@ -694,7 +755,7 @@
         },
         {
           img: "imgs/indian_memories/Partita di carte al Kolkata Coffee House.png",
-          caption: "Una bella partita a carte con un local 🇮🇳",
+          caption: "Una bella partita a tressette con un local 🇮🇳",
           filename: "ricordo-2.jpg",
         },
         {
@@ -704,8 +765,17 @@
         },
         {
           img: "imgs/indian_memories/Turisti nel vivace mercato di Kolkata.png",
-          caption: "Passeggiatina in centro con le tue amiche 🛍️💕",
+          caption: "Passeggiatina in centro con le amiche 🛍️💕",
           filename: "ricordo-4.jpg",
+        },
+      ];
+
+      // STEP 4b: foto di gruppo
+      const FRIENDS_PHOTOS = [
+        {
+          img: "imgs/friends/tuttiinsieme.jpg",
+          caption: "Tutti insieme! 💕",
+          filename: "tutti-insieme.jpg",
         },
       ];
 
@@ -853,9 +923,14 @@
       let currentLightboxItem = null;
 
       function renderPolaroids() {
-        const grid = document.getElementById("polaroid-grid");
+        renderGrid("polaroid-grid", POLAROID_PHOTOS);
+        renderGrid("friends-grid", FRIENDS_PHOTOS);
+      }
+
+      function renderGrid(gridId, photos) {
+        const grid = document.getElementById(gridId);
         grid.innerHTML = "";
-        POLAROID_PHOTOS.forEach((photo, idx) => {
+        photos.forEach((photo, idx) => {
           const card = document.createElement("div");
           card.className = "polaroid-card";
           card.innerHTML = `
@@ -922,28 +997,22 @@
       });
 
       document
-        .getElementById("to-scratch-btn")
+        .getElementById("to-friends-btn")
         .addEventListener("click", () => {
           document.getElementById("step-polaroid").classList.add("hidden");
+          document.getElementById("step-friends").classList.remove("hidden");
+        });
+
+      document
+        .getElementById("to-scratch-btn")
+        .addEventListener("click", () => {
+          document.getElementById("step-friends").classList.add("hidden");
           document.getElementById("step-scratch").classList.remove("hidden");
           initScratchCard();
         });
 
       // --- LOGICA GRATTA E VINCI ---
       function initScratchCard() {
-        const list = document.getElementById("dedications-list");
-        list.innerHTML = FRIENDS_DEDICATIONS.map(
-          (f) => `
-      <div class="friend-note">
-        <img src="${f.img}" alt="${f.name}" />
-        <div>
-          <strong style="font-size: 13px;">${f.name}</strong>
-          <p>${f.text}</p>
-        </div>
-      </div>
-    `,
-        ).join("");
-
         const container = document.getElementById("scratch-container");
         const canvas = document.getElementById("scratch-canvas");
         const ctx = canvas.getContext("2d");
